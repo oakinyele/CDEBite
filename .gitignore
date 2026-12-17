@@ -1,0 +1,36 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials
+.aws/
+*.csv
+
+# Terraform
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/*.tfstate.backup
+terraform/crash.log
+terraform/*.tfvars
+!terraform/*.tfvars.example
+
+# Local data and downloaded files
+data/
+*.parquet
+
+# macOS and editors
+.DS_Store
+.vscode/
+.idea/
+CDE-Capstone-Project-Cohort-3/
