@@ -1,9 +1,12 @@
+
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, call
 
 from src.ingestion.telemetry.run_telemetry_ingestion import (
     run_telemetry_ingestion,
     DATASETS,
+    SOURCE_BUCKET,
+    DESTINATION_BUCKET,
 )
 
 
@@ -28,7 +31,24 @@ class TestRunTelemetryIngestion(unittest.TestCase):
         self.addCleanup(self.source_patch.stop)
         self.addCleanup(self.destination_patch.stop)
 
-    def test_processes_both_datasets(self):
+    def test_processes_both_datasets_with_correct_prefixes(self):
+
+        app_event_object = {
+            "key": (
+                "cdebite/app_events/2026/10/01/part-001.parquet"
+            ),
+            "size": 100,
+            "etag": '"app123"',
+        }
+
+        gps_object = {
+            "key": (
+                "cdebite/driver_gps_pings/2026/10/01/part-001.parquet"
+            ),
+            "size": 200,
+            "etag": '"gps456"',
+        }
+
         with (
             patch(
                 "src.ingestion.telemetry.run_telemetry_ingestion.discover_parquet_objects"
@@ -37,29 +57,74 @@ class TestRunTelemetryIngestion(unittest.TestCase):
                 "src.ingestion.telemetry.run_telemetry_ingestion.transfer_parquet_object"
             ) as transfer,
         ):
-            discovery.return_value = [
-                {
-                    "key": "test/file.parquet",
-                    "size": 100,
-                    "etag": '"abc123"',
-                }
+
+            discovery.side_effect = [
+                [app_event_object],
+                [gps_object],
             ]
 
-            transfer.return_value = {
-                "status": "dry_run",
-                "size": 100,
-            }
+            transfer.side_effect = [
+                {"status": "dry_run", "size": 100},
+                {"status": "dry_run", "size": 200},
+            ]
 
             summary = run_telemetry_ingestion(dry_run=True)
 
-        self.assertEqual(discovery.call_count, 2)
-        self.assertEqual(transfer.call_count, 2)
+        # Verify discovery uses the correct source prefixes.
+        self.assertEqual(
+            discovery.call_args_list,
+            [
+                call(
+                    s3_client=self.source_client,
+                    bucket=SOURCE_BUCKET,
+                    prefix=DATASETS["app_events"]["source_prefix"],
+                ),
+                call(
+                    s3_client=self.source_client,
+                    bucket=SOURCE_BUCKET,
+                    prefix=DATASETS["driver_gps_pings"]["source_prefix"],
+                ),
+            ],
+        )
+
+        # Verify the correct destination paths are constructed.
+        transfer_calls = transfer.call_args_list
+
+        self.assertEqual(len(transfer_calls), 2)
+
+        expected_destinations = [
+            (
+                "cdebite/app_events/2026/10/01/part-001.parquet",
+                "telemetry/app_events/2026/10/01/part-001.parquet",
+            ),
+            (
+                "cdebite/driver_gps_pings/2026/10/01/part-001.parquet",
+                "telemetry/driver_gps_pings/2026/10/01/part-001.parquet",
+            ),
+        ]
+
+        for actual_call, expected in zip(
+            transfer_calls, expected_destinations
+        ):
+            kwargs = actual_call.kwargs
+
+            self.assertEqual(kwargs["source_key"], expected[0])
+            self.assertEqual(kwargs["destination_key"], expected[1])
+            self.assertEqual(
+                kwargs["source_bucket"], SOURCE_BUCKET
+            )
+            self.assertEqual(
+                kwargs["destination_bucket"], DESTINATION_BUCKET
+            )
+            self.assertTrue(kwargs["dry_run"])
+
         self.assertEqual(summary["discovered"], 2)
         self.assertEqual(summary["processed"], 2)
         self.assertEqual(summary["failed"], 0)
         self.assertEqual(summary["execution_mode"], "DRY RUN")
 
     def test_records_discovery_failure(self):
+
         with (
             patch(
                 "src.ingestion.telemetry.run_telemetry_ingestion.discover_parquet_objects"
@@ -68,6 +133,7 @@ class TestRunTelemetryIngestion(unittest.TestCase):
                 "src.ingestion.telemetry.run_telemetry_ingestion.transfer_parquet_object"
             ) as transfer,
         ):
+
             discovery.side_effect = [
                 ConnectionError("Source unavailable"),
                 [],
@@ -77,10 +143,28 @@ class TestRunTelemetryIngestion(unittest.TestCase):
 
         self.assertEqual(summary["failed"], 1)
         self.assertEqual(summary["processed"], 0)
-        self.assertEqual(summary["failures"][0]["stage"], "discovery")
+        self.assertEqual(
+            summary["failures"][0]["stage"], "discovery"
+        )
+        self.assertEqual(
+            summary["failures"][0]["dataset"], "app_events"
+        )
         transfer.assert_not_called()
 
     def test_records_transfer_failure(self):
+
+        app_event_object = {
+            "key": "cdebite/app_events/test/file.parquet",
+            "size": 100,
+            "etag": '"abc123"',
+        }
+
+        gps_object = {
+            "key": "cdebite/driver_gps_pings/test/file.parquet",
+            "size": 200,
+            "etag": '"gps123"',
+        }
+
         with (
             patch(
                 "src.ingestion.telemetry.run_telemetry_ingestion.discover_parquet_objects"
@@ -89,22 +173,31 @@ class TestRunTelemetryIngestion(unittest.TestCase):
                 "src.ingestion.telemetry.run_telemetry_ingestion.transfer_parquet_object"
             ) as transfer,
         ):
-            discovery.return_value = [
-                {
-                    "key": "test/file.parquet",
-                    "size": 100,
-                    "etag": '"abc123"',
-                }
+
+            discovery.side_effect = [
+                [app_event_object],
+                [gps_object],
             ]
 
-            transfer.side_effect = RuntimeError("Destination conflict")
+            transfer.side_effect = RuntimeError(
+                "Destination conflict"
+            )
 
             summary = run_telemetry_ingestion(dry_run=True)
 
         self.assertEqual(summary["discovered"], 2)
         self.assertEqual(summary["processed"], 0)
         self.assertEqual(summary["failed"], 2)
-        self.assertEqual(summary["failures"][0]["stage"], "transfer")
+
+        self.assertEqual(
+            summary["failures"][0]["stage"], "transfer"
+        )
+        self.assertEqual(
+            summary["failures"][0]["dataset"], "app_events"
+        )
+        self.assertEqual(
+            summary["failures"][1]["dataset"], "driver_gps_pings"
+        )
 
 
 if __name__ == "__main__":

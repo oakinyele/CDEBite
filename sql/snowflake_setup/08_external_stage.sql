@@ -1,0 +1,19 @@
+CREATE STAGE CDEBITE_DW.RAW.CDEBITE_POSTGRES_STAGE
+    URL = 's3://cdebite-bronze/postgres/'
+    STORAGE_INTEGRATION = CDEBITE_S3_INT
+    FILE_FORMAT = CDEBITE_DW.RAW.CDEBITE_PARQUET_FORMAT
+    COMMENT = 'External stage for CDEBite PostgreSQL Bronze datasets';
+
+
+CREATE STAGE CDEBITE_DW.RAW.CDEBITE_GOOGLE_SHEETS_STAGE
+    URL = 's3://cdebite-bronze/google_sheets/'
+    STORAGE_INTEGRATION = CDEBITE_S3_INT
+    FILE_FORMAT = CDEBITE_DW.RAW.CDEBITE_PARQUET_FORMAT
+    COMMENT = 'External stage for CDEBite Google Sheets Bronze datasets';
+
+
+CREATE STAGE CDEBITE_DW.RAW.CDEBITE_TELEMETRY_STAGE
+    URL = 's3://cdebite-bronze/telemetry/'
+    STORAGE_INTEGRATION = CDEBITE_S3_INT
+    FILE_FORMAT = CDEBITE_DW.RAW.CDEBITE_PARQUET_FORMAT
+    COMMENT = 'External stage for CDEBite telemetry Bronze datasets';

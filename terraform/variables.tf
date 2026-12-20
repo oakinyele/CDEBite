@@ -15,3 +15,14 @@ variable "environment" {
   type        = string
   default     = "dev"
 }
+
+variable "snowflake_iam_user_arn" {
+  description = "AWS IAM user ARN that Snowflake uses to assume the read role (from DESC INTEGRATION)"
+  type        = string
+}
+
+variable "snowflake_external_id" {
+  description = "External ID from the Snowflake storage integration"
+  type        = string
+  sensitive   = true
+}

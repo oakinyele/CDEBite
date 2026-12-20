@@ -1,0 +1,4 @@
+CREATE FILE FORMAT CDEBITE_DW.RAW.CDEBITE_PARQUET_FORMAT
+    TYPE = PARQUET
+    USE_LOGICAL_TYPE = TRUE
+    COMMENT = 'Reusable Parquet file format for CDEBite Bronze datasets';
