@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: stg_couriers
+    columns:
+      - name: courier_id
+        data_tests:
+          - not_null
+          - unique
+      - name: vehicle_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['scooter', 'bicycle', 'motorcycle']

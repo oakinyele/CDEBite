@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: stg_users
+    columns:
+      - name: user_id
+        data_tests:
+          - not_null
+          - unique
+      - name: account_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['active', 'suspended', 'deleted']

@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: stg_order_items
+    columns:
+      - name: order_item_id
+        data_tests:
+          - not_null
+          - unique
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: item_category
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['main', 'side', 'dessert', 'drink']

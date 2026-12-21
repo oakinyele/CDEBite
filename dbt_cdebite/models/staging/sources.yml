@@ -4,29 +4,75 @@ sources:
   - name: raw
     database: CDEBITE_DW
     schema: RAW
-    description: "Raw landing tables loaded from S3 Bronze. Never edited."
     tables:
       - name: users
         columns:
           - name: user_id
-            data_tests: [not_null, unique]
+            data_tests:
+              - not_null
+              - unique
       - name: restaurants
         columns:
           - name: restaurant_id
-            data_tests: [not_null, unique]
+            data_tests:
+              - not_null
+              - unique
       - name: orders
         columns:
           - name: order_id
-            data_tests: [not_null, unique]
+            data_tests:
+              - not_null
+              - unique
       - name: order_items
         columns:
           - name: order_item_id
-            data_tests: [not_null, unique]
+            data_tests:
+              - not_null
+              - unique
       - name: payments
         columns:
           - name: payment_id
-            data_tests: [not_null, unique]
+            data_tests:
+              - not_null
+              - unique
       - name: couriers
         columns:
           - name: courier_id
-            data_tests: [not_null, unique]
+            data_tests:
+              - not_null
+              - unique
+      - name: courier_shifts
+        columns:
+          - name: shift_id
+            data_tests:
+              - not_null
+              - unique
+      - name: marketing_promos
+        columns:
+          - name: campaign_promo_id
+            data_tests:
+              - not_null
+              - unique
+      - name: restaurant_contracts
+        columns:
+          - name: contract_id
+            data_tests:
+              - not_null
+              - unique
+      - name: support_refunds
+        columns:
+          - name: ticket_id
+            data_tests:
+              - not_null
+              - unique
+      - name: app_events
+        columns:
+          - name: event_id
+            data_tests:
+              - not_null
+              - unique
+      - name: driver_gps_pings
+        columns:
+          - name: ping_id
+            data_tests:
+              - not_null

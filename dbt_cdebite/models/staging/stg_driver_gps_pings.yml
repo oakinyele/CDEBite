@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_driver_gps_pings
+    columns:
+      - name: ping_id
+        data_tests:
+          - not_null
+          - unique
+      - name: courier_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_couriers')
+                field: courier_id
+      - name: ping_timestamp
+        data_tests:
+          - not_null
