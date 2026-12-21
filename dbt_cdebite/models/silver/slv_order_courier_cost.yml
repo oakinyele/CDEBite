@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: slv_order_courier_cost
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+      - name: courier_cost_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['allocated', 'no_shift_that_day']

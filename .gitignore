@@ -45,3 +45,4 @@ dbt_cdebite/dbt_packages/
 .env.*
 !.env.example
 logs/
+*.zip

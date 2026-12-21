@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: slv_courier_shifts
+    columns:
+      - name: shift_id
+        data_tests:
+          - not_null
+          - unique
+      - name: shift_hours
+        data_tests:
+          - not_null
+      - name: base_labour_cost
+        data_tests:
+          - not_null

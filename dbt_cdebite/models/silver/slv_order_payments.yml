@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: slv_order_payments
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: succeeded_attempts
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false

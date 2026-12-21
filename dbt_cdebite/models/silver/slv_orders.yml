@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: slv_orders
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: lifecycle_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['completed', 'cancelled', 'unfinished']
+      - name: contract_id
+        data_tests:
+          - not_null
+      - name: commission_amount
+        data_tests:
+          - not_null
