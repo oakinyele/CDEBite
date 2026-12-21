@@ -1,0 +1,22 @@
+select
+    order_id,
+    user_id,
+    restaurant_id,
+    courier_id,
+    promo_code as promo_code_raw,
+    nullif(upper(trim(promo_code)), '') as promo_code,
+    lower(trim(order_status)) as order_status,
+    cast(subtotal_amount as number(12, 2)) as subtotal_amount,
+    cast(delivery_fee as number(12, 2)) as delivery_fee,
+    cast(discount_amount as number(12, 2)) as discount_amount,
+    cast(total_amount as number(12, 2)) as total_amount,
+    placed_at,
+    preparing_at,
+    picked_up_at,
+    delivered_at,
+    cancelled_at,
+    updated_at,
+    delivery_latitude,
+    delivery_longitude,
+    _airbyte_extracted_at as loaded_at
+from {{ source('raw', 'orders') }}

@@ -34,3 +34,14 @@ data/
 .vscode/
 .idea/
 CDE-Capstone-Project-Cohort-3/
+
+# dbt generated files
+dbt_cdebite/target/
+dbt_cdebite/logs/
+dbt_cdebite/dbt_packages/
+
+# Local environment variables
+.env
+.env.*
+!.env.example
+logs/
