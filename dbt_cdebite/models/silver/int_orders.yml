@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: slv_orders
+  - name: int_orders
     columns:
       - name: order_id
         data_tests:

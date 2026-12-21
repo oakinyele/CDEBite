@@ -23,7 +23,7 @@ courier_day as (
         shift_date,
         sum(base_labour_cost) as day_base_labour_cost,
         avg(peak_bonus_per_order) as day_peak_bonus_per_order
-    from {{ ref('slv_courier_shifts') }}
+    from {{ ref('int_courier_shifts') }}
     group by courier_id, shift_date
 ),
 

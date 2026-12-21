@@ -1,0 +1,87 @@
+version: 2
+
+models:
+  - name: fct_restaurant_performance
+    description: >
+      One row per restaurant covering all loaded data. Includes every
+      restaurant, including inactive ones and ones with no orders. Order
+      counts cover all lifecycle groups; money measures cover completed
+      (delivered) orders only. Food value, commission and delivery fees are
+      reported separately. Contribution margin includes only completed orders
+      with complete courier cost information. Pending refunds are shown
+      separately from approved refunds.
+
+    columns:
+      - name: restaurant_id
+        description: Unique restaurant identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: restaurant_name
+        description: Restaurant name.
+
+      - name: cuisine_type
+        description: Restaurant cuisine category.
+
+      - name: city
+        description: Restaurant city.
+
+      - name: is_active
+        description: >
+          Active status in the source restaurant data. Inactive restaurants
+          still received orders, so the flag may not reflect their status at
+          the time of each order.
+
+      - name: avg_prep_time_mins
+        description: Recorded average preparation time in minutes.
+
+      - name: orders_placed
+        description: All orders placed with the restaurant, all lifecycle groups.
+
+      - name: orders_completed
+        description: Completed (delivered) orders.
+
+      - name: orders_cancelled
+        description: Cancelled orders.
+
+      - name: orders_unfinished
+        description: Orders that are neither completed nor cancelled (placed, preparing or picked up).
+
+      - name: cancellation_rate_pct
+        description: Percentage of placed orders that were cancelled. NULL when there are no orders.
+
+      - name: completed_food_value
+        description: Sum of food subtotals on completed orders, in EUR. Excludes delivery fees.
+
+      - name: avg_completed_food_value
+        description: Average food subtotal per completed order, in EUR. NULL when there are none.
+
+      - name: commission_amount
+        description: Commission earned on completed orders, in EUR.
+
+      - name: delivery_fees
+        description: Delivery fees on completed orders, in EUR.
+
+      - name: discounts
+        description: Recorded discounts on completed orders, in EUR.
+
+      - name: approved_refunds
+        description: Approved refunds on completed orders, in EUR.
+
+      - name: contribution_margin_complete_orders
+        description: >
+          Contribution margin summed only across completed orders with
+          complete courier cost information, in EUR.
+
+      - name: orders_margin_complete
+        description: Completed orders with complete contribution margin data.
+
+      - name: orders_margin_incomplete
+        description: Completed orders without complete contribution margin data.
+
+      - name: margin_completeness_pct
+        description: Percentage of completed orders with complete margin data. NULL when there are none.
+
+      - name: pending_refund_exposure
+        description: Pending refund amounts, in EUR, reported separately.

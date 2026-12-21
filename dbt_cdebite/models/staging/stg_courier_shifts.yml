@@ -20,3 +20,9 @@ models:
       - name: shift_end_ts
         data_tests:
           - not_null
+      - name: shift_start_wall
+        data_tests:
+          - not_null
+      - name: shift_end_wall
+        data_tests:
+          - not_null

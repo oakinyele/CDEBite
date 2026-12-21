@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: slv_order_courier_cost
+  - name: int_order_courier_cost
     columns:
       - name: order_id
         data_tests:

@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: fct_daily_performance
+    description: >
+      Daily operational and financial performance by Lisbon business date.
+      Order counts cover all lifecycle groups. Money measures cover
+      completed (delivered) orders only. Contribution margin is reported
+      only for orders with complete inputs. Pending refunds are exposure,
+      not a deduction. Reconciled to int_orders by the tests in tests/.
+
+    columns:
+      # The grain of the table: one row per day
+      - name: business_date
+        description: Lisbon business date, derived from int_orders.
+        data_tests:
+          - not_null
+          - unique
+
+      # Order counts (all lifecycle groups)
+      - name: orders_placed
+        description: Total orders placed that day, across all lifecycle groups.
+      - name: orders_completed
+        description: Orders delivered.
+      - name: orders_cancelled
+        description: Orders cancelled.
+      - name: orders_unfinished
+        description: Orders stuck at placed, preparing or picked up (never completed).
+
+      # Money measures (completed orders only), in EUR
+      - name: completed_order_value
+        description: Sum of total_amount on completed orders.
+      - name: commission_amount
+        description: Commission earned, at the contract rate effective on the order date.
+      - name: delivery_fees
+        description: Delivery fees kept by CDEBite.
+      - name: discounts
+        description: Discounts funded by CDEBite.
+      - name: approved_refunds
+        description: Approved refund amounts on completed orders.
+      - name: courier_cost
+        description: Courier labour cost that could be attributed to completed orders (see orders_margin_incomplete).
+
+      # Margin and how complete it is
+      - name: contribution_margin_complete_orders
+        description: Contribution margin on completed orders that have a complete courier cost.
+      - name: orders_margin_complete
+        description: Completed orders with a complete margin.
+      - name: orders_margin_incomplete
+        description: Completed orders with no courier shift that day, so no margin.
+      - name: margin_completeness_pct
+        description: Percentage of completed orders with a complete margin. Empty on days with no completed orders.
+
+      # Exposure, reported separately
+      - name: pending_refund_exposure
+        description: Value of pending refunds, not deducted from margin.

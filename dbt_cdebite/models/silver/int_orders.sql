@@ -53,8 +53,8 @@ enriched as (
         on ct.restaurant_id = o.restaurant_id
        and o.order_date_lisbon between ct.effective_from and ct.effective_to
     left join refunds r on r.order_id = o.order_id
-    left join {{ ref('slv_order_payments') }} p on p.order_id = o.order_id
-    left join {{ ref('slv_order_courier_cost') }} cc on cc.order_id = o.order_id
+    left join {{ ref('int_order_payments') }} p on p.order_id = o.order_id
+    left join {{ ref('int_order_courier_cost') }} cc on cc.order_id = o.order_id
 )
 
 select

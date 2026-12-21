@@ -1,0 +1,79 @@
+version: 2
+
+models:
+  - name: fct_courier_utilisation
+    description: >
+      One row per courier per Lisbon day. Measures RECORDED shift activity,
+      not actual working time. "No deliveries" means no completed delivery
+      was recorded against that courier on that date. Base labour and peak
+      bonus are reported separately. A day with deliveries but no matching
+      shift has an unknown base labour cost, represented as NULL.
+
+    columns:
+      - name: courier_id
+        description: Courier identifier.
+        data_tests:
+          - not_null
+
+      - name: business_date
+        description: Lisbon business date (shift start date or delivery date).
+        data_tests:
+          - not_null
+
+      - name: shifts
+        description: Number of shifts starting on that date.
+
+      - name: shift_hours
+        description: Total recorded shift hours. NULL when no shift is recorded.
+
+      - name: deliveries_completed
+        description: Completed deliveries recorded for the courier that day.
+
+      - name: deliveries_per_shift_hour
+        description: >
+          Completed deliveries divided by recorded shift hours.
+          NULL when no shift hours are recorded.
+
+      - name: peak_deliveries
+        description: >
+          Deliveries inside the assumed peak windows:
+          12:00-14:59 and 19:00-21:59 Lisbon time.
+
+      - name: base_labour_cost
+        description: >
+          Base hourly labour cost of the courier's recorded shifts, in EUR.
+          NULL when no shift is recorded.
+
+      - name: peak_bonus_cost
+        description: >
+          Peak bonus on qualifying deliveries, in EUR. Reported separately
+          from base labour. NULL when no shift is recorded.
+
+      - name: total_courier_cost
+        description: >
+          Base labour cost plus peak bonus, in EUR. NULL when no matching
+          shift record exists and base labour cost is unknown.
+
+      - name: base_labour_cost_per_delivery
+        description: >
+          Base labour cost divided by completed deliveries. NULL when there
+          are no deliveries or no recorded base labour cost.
+
+      - name: unallocated_labour_cost
+        description: >
+          Base labour cost on shift days with no recorded completed
+          deliveries, in EUR. Recorded cost without a delivery allocation,
+          not proof that the courier was idle.
+
+      - name: utilisation_status
+        description: >
+          Recorded activity classification: shift_with_deliveries,
+          shift_no_deliveries, or deliveries_no_shift.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - shift_with_deliveries
+                  - shift_no_deliveries
+                  - deliveries_no_shift

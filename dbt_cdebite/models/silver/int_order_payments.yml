@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: slv_order_payments
+  - name: int_order_payments
     columns:
       - name: order_id
         data_tests:
