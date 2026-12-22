@@ -63,17 +63,10 @@ resource "aws_iam_policy" "snowflake_bronze_read" {
 
 # 2. Snowflake IAM Role
 
-# Identify the AWS account that owns this infrastructure.
-data "aws_caller_identity" "current" {}
-
 resource "aws_iam_role" "snowflake" {
   name = "CDEBiteSnowflakeReadRole"
 
   description = "Read-only access for Snowflake to CDEBite Bronze S3 data."
-
-  # Temporary trust restriction.
-  # Replace this with Snowflake's generated external ID
-  # and IAM user ARN after creating the storage integration.
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"

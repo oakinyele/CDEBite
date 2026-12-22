@@ -79,7 +79,7 @@ resource "aws_iam_policy" "python_bronze_write" {
 
     Statement = [
       {
-        Sid      = "ListTelemetryPrefix"
+        Sid      = "ListBronzePrefixes"
         Effect   = "Allow"
         Action   = ["s3:ListBucket"]
         Resource = aws_s3_bucket.bronze.arn
@@ -89,7 +89,13 @@ resource "aws_iam_policy" "python_bronze_write" {
             "s3:prefix" = [
               "telemetry",
               "telemetry/",
-              "telemetry/*"
+              "telemetry/*",
+              "postgres",
+              "postgres/",
+              "postgres/*",
+              "google_sheets",
+              "google_sheets/",
+              "google_sheets/*"
             ]
           }
         }
