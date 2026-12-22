@@ -1,12 +1,12 @@
 
 import unittest
-from unittest.mock import patch, call
+from unittest.mock import call, patch
 
 from src.ingestion.telemetry.run_telemetry_ingestion import (
-    run_telemetry_ingestion,
     DATASETS,
-    SOURCE_BUCKET,
     DESTINATION_BUCKET,
+    SOURCE_BUCKET,
+    run_telemetry_ingestion,
 )
 
 

@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import MagicMock
 
 from src.ingestion.telemetry.s3_discovery import (
@@ -23,7 +23,7 @@ class TestDiscoverParquetObjects(unittest.TestCase):
                         "Key": "app_events/day=01/data.parquet",
                         "Size": 1024,
                         "ETag": '"abc123"',
-                        "LastModified": datetime.now(timezone.utc),
+                        "LastModified": datetime.now(UTC),
                     }
                 ]
             }
@@ -50,13 +50,13 @@ class TestDiscoverParquetObjects(unittest.TestCase):
                         "Key": "app_events/data.csv",
                         "Size": 100,
                         "ETag": '"csv123"',
-                        "LastModified": datetime.now(timezone.utc),
+                        "LastModified": datetime.now(UTC),
                     },
                     {
                         "Key": "app_events/data.parquet",
                         "Size": 200,
                         "ETag": '"parquet123"',
-                        "LastModified": datetime.now(timezone.utc),
+                        "LastModified": datetime.now(UTC),
                     },
                 ]
             }
@@ -79,7 +79,7 @@ class TestDiscoverParquetObjects(unittest.TestCase):
                         "Key": "app_events/day=01/data.parquet",
                         "Size": 100,
                         "ETag": '"one"',
-                        "LastModified": datetime.now(timezone.utc),
+                        "LastModified": datetime.now(UTC),
                     }
                 ]
             },
@@ -89,7 +89,7 @@ class TestDiscoverParquetObjects(unittest.TestCase):
                         "Key": "app_events/day=02/data.parquet",
                         "Size": 200,
                         "ETag": '"two"',
-                        "LastModified": datetime.now(timezone.utc),
+                        "LastModified": datetime.now(UTC),
                     }
                 ]
             },
