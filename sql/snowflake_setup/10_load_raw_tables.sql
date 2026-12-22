@@ -68,6 +68,7 @@ FILE_FORMAT = (
     FORMAT_NAME = 'CDEBITE_DW.RAW.CDEBITE_PARQUET_FORMAT'
 )
 MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE
+ON_ERROR = ABORT_STATEMENT;
 
 
 -- ============================================================

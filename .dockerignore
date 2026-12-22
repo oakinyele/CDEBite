@@ -1,0 +1,23 @@
+# Never copy secrets, state, logs or build output into the image
+.git
+.gitignore
+.env
+.env.*
+.aws
+*.p8
+*.pem
+*.key
+**/terraform.tfvars
+**/*.tfstate
+**/*.tfstate.*
+terraform
+logs
+**/logs
+**/target
+**/__pycache__
+**/.venv
+.venv
+data
+docs
+CDE-Capstone-Project-Cohort-3
+*.zip
