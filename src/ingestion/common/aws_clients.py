@@ -3,7 +3,6 @@ import os
 import boto3
 from botocore.config import Config
 
-
 AWS_REGION = "eu-central-1"
 
 RETRY_CONFIG = Config(

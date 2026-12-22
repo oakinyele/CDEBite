@@ -2,18 +2,15 @@ import argparse
 from collections import Counter
 
 from src.ingestion.common.aws_clients import (
-    get_source_s3_client,
     get_destination_s3_client,
+    get_source_s3_client,
 )
-
 from src.ingestion.telemetry.s3_discovery import (
     discover_parquet_objects,
 )
-
 from src.ingestion.telemetry.s3_transfer import (
     transfer_parquet_object,
 )
-
 
 SOURCE_BUCKET = "cde-capstone-project"
 DESTINATION_BUCKET = "cdebite-bronze"
