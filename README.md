@@ -316,23 +316,97 @@ Changes are applied only from a reviewed plan, with explicit approval.
    dbt build --profiles-dir <your profiles folder>
    ```
 
-7. **Run the pipeline in the container.** Pull the image:
+7. **Run the pipeline in the container.** This runs the real pipeline against your own S3 buckets and Snowflake account, so it only works once steps 1 to 5 are done and Airbyte has synced. A reviewer without those accounts can pull the image and open the Airflow page, but cannot load data.
+
+   You need Docker Desktop running, your Snowflake key file, and the two AWS profiles from step 4. First set these in your terminal. The values stay on your machine:
    ```
-   docker pull ghcr.io/oakinyele/cdebite:latest
+   export SNOWFLAKE_ACCOUNT=<ORGNAME-ACCOUNTNAME>
+   export SNOWFLAKE_PRIVATE_KEY_PATH=<full path to your private key file>
+   export CDEBITE_SOURCE_PROFILE=<source AWS profile>
+   export CDEBITE_DESTINATION_PROFILE=<destination AWS profile>
    ```
-   Supply the following **when the container starts**. None of it is stored in the image or in Git:
+
+   **7a. Start a mail catcher.** The DAG sends an e-mail on success and on failure. Mailpit receives them locally, so no mailbox password is needed. The inbox is at http://localhost:8025.
+   ```
+   docker run -d --name cdebite-mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit
+   ```
+
+   **7b. Pull the image.** It is built on GitHub's x86 runners. On an Apple chip it runs under emulation, so it is slower but works.
+   ```
+   docker pull --platform linux/amd64 ghcr.io/oakinyele/cdebite:latest
+   ```
+   To build it yourself instead, run `docker build -t cdebite-pipeline:local .` from the repository root.
+
+   **7c. Start the container.** Nothing below is stored in the image or in Git:
+   ```
+   docker run -d --name cdebite-airflow --platform linux/amd64 -p 8080:8080 \
+     -e AIRFLOW__CORE__LOAD_EXAMPLES=false \
+     -e SNOWFLAKE_ACCOUNT \
+     -e SNOWFLAKE_USER=<your Snowflake user> \
+     -e SNOWFLAKE_PRIVATE_KEY_PATH=/keys/snowflake_key.p8 \
+     -e CDEBITE_SOURCE_PROFILE \
+     -e CDEBITE_DESTINATION_PROFILE \
+     -e ALERT_EMAIL_TO=alerts@cdebite.local \
+     -v "$HOME/.aws":/home/airflow/.aws:ro \
+     -v "$SNOWFLAKE_PRIVATE_KEY_PATH":/keys/snowflake_key.p8:ro \
+     ghcr.io/oakinyele/cdebite:latest standalone
+   ```
 
    | Input | Purpose |
    |---|---|
-   | Airflow connection `snowflake_cdebite` | Snowflake login for `load_raw` and `validate_raw` |
-   | Airflow connection `email_conn` | SMTP server for the alert e-mails |
-   | `ALERT_EMAIL_TO` | Address that receives alerts |
-   | `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, private key path | Used by dbt through `dbt_cdebite/ci/profiles.yml` |
-   | `CDEBITE_SOURCE_PROFILE`, `CDEBITE_DESTINATION_PROFILE` | AWS profile names for the telemetry copy and Bronze check |
-   | `~/.aws` mounted read-only | AWS credentials for those profiles |
-   | The Snowflake private key file, mounted read-only | Key-pair authentication |
+   | `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, key path | Used by dbt through `dbt_cdebite/ci/profiles.yml` and by the Snowflake connection |
+   | `CDEBITE_SOURCE_PROFILE`, `CDEBITE_DESTINATION_PROFILE` | AWS profile names for the telemetry copy and the Bronze check |
+   | `~/.aws`, mounted read-only | AWS credentials for those profiles |
+   | Private key file, mounted read-only | Key-pair login to Snowflake |
+   | `ALERT_EMAIL_TO` | Address that receives the alert e-mails (any address works with Mailpit) |
 
-   Then run the DAG, for example `airflow dags test cdebite_pipeline` inside the container.
+   Wait about a minute, then read the generated admin password from the log. It only works for this local container:
+   ```
+   docker logs cdebite-airflow 2>&1 | grep -i password
+   ```
+   Open http://localhost:8080 and log in as `admin`.
+
+   **7d. Create the two Airflow connections.** The Snowflake one takes the account from the container's own settings, so you do not type it:
+   ```
+   docker exec cdebite-airflow bash -c 'airflow connections add snowflake_cdebite --conn-type snowflake --conn-login <your Snowflake user> --conn-schema RAW --conn-extra "{\"account\": \"$SNOWFLAKE_ACCOUNT\", \"warehouse\": \"CDEBITE_WH\", \"database\": \"CDEBITE_DW\", \"role\": \"CDEBITE_ROLE\", \"private_key_file\": \"/keys/snowflake_key.p8\"}"'
+   ```
+   ```
+   docker exec cdebite-airflow airflow connections add email_conn --conn-type smtp --conn-host host.docker.internal --conn-port 1025 --conn-extra '{"disable_ssl": true, "disable_tls": true, "from_email": "cdebite@cdebite.local"}'
+   ```
+   The `email_conn` settings switch off encryption because Mailpit does not use it. Do not do that for a real mail server.
+
+   **7e. Run the DAG.** In the Airflow page open `cdebite_pipeline`, click Trigger, choose Single Run and confirm. The pipeline unpauses on trigger.
+
+   A good run looks like this:
+   - All tasks turn green in about one to two minutes. The first run took 1 minute 1 second on an Apple chip.
+   - `send_failure_email` shows as Skipped. It only runs when a task fails.
+   - Mailpit holds an e-mail titled "CDEBite pipeline succeeded".
+   - The `dbt_build` log ends with `Done. PASS=139 WARN=0 ERROR=0 SKIP=0 NO-OP=0 TOTAL=139`.
+
+   The checks inside the DAG are the verification: `validate_bronze` (a Parquet file for each of the 12 datasets), `validate_raw` (rows in every RAW table) and the 120 dbt tests.
+
+   **7f. Stop and clean up.** The DAG runs daily at 06:00 UTC while it is unpaused and the container is running, so stop the containers when you have finished:
+   ```
+   docker stop cdebite-airflow cdebite-mailpit
+   docker rm cdebite-airflow cdebite-mailpit
+   ```
+
+   **Evidence from the run on 23 December 2026:**
+
+   ![Airflow run succeeded](docs/evidence/01-airflow-run-success.png)
+   ![Airflow graph view, all tasks green](docs/evidence/02-airflow-graph.png)
+   ![Success e-mail received in Mailpit](docs/evidence/03-mailpit-email.png)
+   ![dbt build log inside the container, PASS=139](docs/evidence/04-airflow-dbt-build-log-139.png)
+   ![CI passing](docs/evidence/05-ci-green.png)
+   ![CD passing](docs/evidence/06-cd-green.png)
+   ![CI and CD passing together](docs/evidence/07-ci-cd-green.png)
+   ![Image published to GHCR](docs/evidence/08-ghcr-package-published.png)
+   ![Terraform remote state in S3](docs/evidence/09-terraform-state-in-s3.png)
+   ![Airbyte PostgreSQL sync](docs/evidence/14-airbyte-postgres.png)
+   ![Airbyte Google Sheets sync, courier shifts](docs/evidence/10-airbyte-courier-shifts.png)
+   ![Airbyte Google Sheets sync, marketing](docs/evidence/11-airbyte-marketing.png)
+   ![Airbyte Google Sheets sync, restaurant contracts](docs/evidence/12-airbyte-restaurant-contracts.png)
+   ![Airbyte Google Sheets sync, support and refunds](docs/evidence/13-airbyte-support-refunds.png)
 
 ---
 
@@ -343,7 +417,7 @@ Changes are applied only from a reviewed plan, with explicit approval.
 - **Reconciliation:** row counts were checked end to end: Bronze files, RAW tables and staging (for example 80,073 GPS rows in RAW and 79,241 distinct pings in staging, which equals the 832 duplicates removed).
 - **Unit tests:** 11 `unittest` tests cover the telemetry discovery, transfer and runner code, with AWS mocked. They run in CI on every push.
 - **Pipeline checks:** the Bronze and RAW validation tasks in the DAG (section 8).
-- **Latest full local `dbt build`:** PASS=139 (models and tests), no failures.
+- **Latest full `dbt build`:** 139 steps passed (19 models and 120 data tests), no failures. The same result came from the container run on 23 December 2026.
 
 ---
 
@@ -378,6 +452,7 @@ Changes are applied only from a reviewed plan, with explicit approval.
 
 - **The validation checks prove existence, not freshness.** The Bronze check proves that each folder holds at least one Parquet file, not that the files are recent or complete. The RAW check proves each table has rows, not that they are today's rows.
 - **Airbyte is not orchestrated by Airflow** and must be run first.
+- **The published image is x86 only.** It is built on GitHub's x86 runners, so on an Apple chip it runs under emulation. Building for both architectures is a possible refinement.
 - **dbt models are rebuilt in full** on every run rather than incrementally.
 - **`dim_restaurants` was not built** (see section 6).
 - **The telemetry script catches errors per file** with a broad exception handler, so that one bad file does not stop the others, and reports failures at the end. Narrowing it to specific exceptions is a possible refinement. This is why the Ruff broad-exception rule is not enabled.
