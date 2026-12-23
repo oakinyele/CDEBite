@@ -399,6 +399,7 @@ Changes are applied only from a reviewed plan, with explicit approval.
    ![dbt build log inside the container, PASS=139](docs/evidence/04-airflow-dbt-build-log-139.png)
    ![CI passing](docs/evidence/05-ci-green.png)
    ![CD passing](docs/evidence/06-cd-green.png)
+   ![CD log: image manifest pushed to GHCR with latest and commit tags](docs/evidence/15-cd-push-to-ghcr-log.png)
    ![CI and CD passing together](docs/evidence/07-ci-cd-green.png)
    ![Image published to GHCR](docs/evidence/08-ghcr-package-published.png)
    ![Terraform remote state in S3](docs/evidence/09-terraform-state-in-s3.png)
