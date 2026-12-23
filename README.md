@@ -2,7 +2,7 @@
 
 CDEBite is a food-delivery platform operating in Lisbon, Porto, Braga and Coimbra. This repository contains a production-style data platform that brings its fragmented operational data into one governed, tested and orchestrated Snowflake warehouse, and uses it to answer a first business question: **is each delivered order actually profitable once courier labour is counted?**
 
-> **Headline result.** On the 9,191 delivered orders where courier cost can be attributed, courier labour costs more than the platform earns: contribution margin is **-EUR 128,701.64, about -EUR 14 per order**. Courier utilisation is about 0.6 deliveries per courier-hour against roughly 0.9 needed to break even. This comes from the data and is not a modelling error (finding F-01).
+**Headline result.** On the 9,191 delivered orders where courier cost can be attributed, courier labour costs more than the platform earns: contribution margin is **-EUR 128,701.64, about -EUR 14 per order**. Courier utilisation is about 0.6 deliveries per courier-hour against roughly 0.9 needed to break even. This comes from the data and is not a modelling error (finding F-01).
 
 ---
 
